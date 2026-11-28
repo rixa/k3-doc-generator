@@ -160,8 +160,8 @@ function addJsaRow(data) {
   renumber(tbody);
 }
 
-/* ---------- Permit checklist ---------- */
-var CHECKLIST_ITEMS = [
+/* ---------- Permit checklist (editable) ---------- */
+var DEFAULT_CHECKLIST_ITEMS = [
   "Area kerja sudah diamankan dan diberi tanda/barikade",
   "LOTO (Lock Out Tag Out) diterapkan pada sumber energi",
   "APD lengkap dan digunakan sesuai pekerjaan",
@@ -176,20 +176,75 @@ var CHECKLIST_ITEMS = [
   "Peralatan darurat / P3K tersedia"
 ];
 
-function buildChecklist(checked) {
+/* Standard 12 items as {text, checked} objects; checkedFlags optional. */
+function defaultChecklist(checkedFlags) {
+  return DEFAULT_CHECKLIST_ITEMS.map(function (text, i) {
+    return { text: text, checked: !!(checkedFlags && checkedFlags[i]) };
+  });
+}
+
+/* Accept current format ([{text, checked}]) and legacy format ([boolean...]). */
+function normalizeChecklist(items) {
+  if (!items) return defaultChecklist();
+  if (items.length && typeof items[0] === "boolean") return defaultChecklist(items);
+  return items.map(function (it) {
+    return { text: (it && it.text) || "", checked: !!(it && it.checked) };
+  });
+}
+
+function addChecklistItem(data, focus) {
+  data = data || {};
+  var ul = document.getElementById("permit-checklist");
+  var li = document.createElement("li");
+
+  var cb = document.createElement("input");
+  cb.type = "checkbox";
+  cb.checked = !!data.checked;
+
+  /* Print-only ☑/☐ mark, kept in sync with the checkbox. */
+  var mark = document.createElement("span");
+  mark.className = "check-mark";
+  mark.textContent = cb.checked ? "☑" : "☐";
+  cb.addEventListener("change", function () {
+    mark.textContent = cb.checked ? "☑" : "☐";
+  });
+
+  var txt = document.createElement("input");
+  txt.type = "text";
+  txt.className = "check-text";
+  txt.value = data.text || "";
+  txt.placeholder = "Tulis item checklist…";
+
+  var del = document.createElement("button");
+  del.type = "button";
+  del.className = "btn-del no-print";
+  del.title = "Hapus item";
+  del.textContent = "✕";
+  del.onclick = function () { li.remove(); };
+
+  li.appendChild(cb);
+  li.appendChild(mark);
+  li.appendChild(txt);
+  li.appendChild(del);
+  ul.appendChild(li);
+  if (focus) txt.focus();
+}
+
+function buildChecklist(items) {
   var ul = document.getElementById("permit-checklist");
   ul.innerHTML = "";
-  CHECKLIST_ITEMS.forEach(function (item, i) {
-    var li = document.createElement("li");
-    var label = document.createElement("label");
-    var cb = document.createElement("input");
-    cb.type = "checkbox";
-    cb.checked = !!(checked && checked[i]);
-    label.appendChild(cb);
-    label.appendChild(document.createTextNode(item));
-    li.appendChild(label);
-    ul.appendChild(li);
+  normalizeChecklist(items).forEach(function (it) { addChecklistItem(it); });
+}
+
+function collectChecklist() {
+  var out = [];
+  document.querySelectorAll("#permit-checklist li").forEach(function (li) {
+    out.push({
+      text: li.querySelector(".check-text").value,
+      checked: li.querySelector("input[type=checkbox]").checked
+    });
   });
+  return out;
 }
 
 /* ---------- Risk matrix ---------- */
@@ -226,7 +281,8 @@ function collectData() {
   ["h-perusahaan","h-departemen","h-tanggal","h-disusun","h-disetujui",
    "j-pekerjaan","j-lokasi","j-tanggal","j-tim","j-pengawas",
    "p-jenis","p-lokasi","p-mulai","p-selesai","p-pelaksana","p-pengawas",
-   "p-deskripsi","p-sign-pemohon","p-sign-pengawas","p-sign-pemberi"
+   "p-deskripsi","p-sign-pemohon","p-sign-pengawas","p-sign-pemberi",
+   "p-role-pemohon","p-role-pengawas","p-role-pemberi"
   ].forEach(function (id) {
     data.meta[id] = document.getElementById(id).value;
   });
@@ -256,9 +312,7 @@ function collectData() {
     });
   });
 
-  document.querySelectorAll("#permit-checklist input[type=checkbox]").forEach(function (cb) {
-    data.checklist.push(cb.checked);
-  });
+  data.checklist = collectChecklist();
 
   return data;
 }
@@ -273,7 +327,7 @@ function applyData(data) {
   (data.hiradc || []).forEach(addHiradcRow);
   document.getElementById("jsa-body").innerHTML = "";
   (data.jsa || []).forEach(addJsaRow);
-  buildChecklist(data.checklist || []);
+  buildChecklist(data.checklist);
 }
 
 function setStatus(msg) {
@@ -304,11 +358,15 @@ function loadAll() {
 
 function clearAll() {
   if (!confirm("Kosongkan semua isian dokumen? Data tersimpan di browser tidak ikut terhapus.")) return;
+  /* Keep current checklist items (incl. custom ones), just uncheck them all. */
+  var items = collectChecklist().map(function (it) {
+    return { text: it.text, checked: false };
+  });
   applyData({
     meta: {},
     hiradc: [{}],
     jsa: [{}],
-    checklist: []
+    checklist: items
   });
   setStatus("Formulir dikosongkan.");
 }
@@ -332,7 +390,10 @@ function loadSamples() {
       "p-lokasi": "Ruang Panel Lantai 2",
       "p-pelaksana": "Teknisi Listrik",
       "p-pengawas": "Supervisor Maintenance",
-      "p-deskripsi": "Pemasangan dan penarikan kabel panel distribusi dari panel utama ke panel cabang, termasuk terminasi dan pengujian."
+      "p-deskripsi": "Pemasangan dan penarikan kabel panel distribusi dari panel utama ke panel cabang, termasuk terminasi dan pengujian.",
+      "p-role-pemohon": "Pemohon",
+      "p-role-pengawas": "Pengawas",
+      "p-role-pemberi": "Pemberi Izin"
     },
     hiradc: [
       {
@@ -419,7 +480,7 @@ function loadSamples() {
         apd: "Face shield, sarung tangan isolasi, pakaian tahan api"
       }
     ],
-    checklist: [true, true, true, true, true, true, true, false, false, false, false, false]
+    checklist: defaultChecklist([true, true, true, true, true, true, true, false, false, false, false, false])
   });
   setStatus("Data contoh dimuat ✓");
 }
@@ -474,13 +535,13 @@ function exportExcel(which) {
       ["Pelaksana", data.meta["p-pelaksana"]],
       ["Pengawas", data.meta["p-pengawas"]],
       ["Deskripsi Pekerjaan", data.meta["p-deskripsi"]],
-      ["Pemohon", data.meta["p-sign-pemohon"]],
-      ["Pengawas (persetujuan)", data.meta["p-sign-pengawas"]],
-      ["Pemberi Izin", data.meta["p-sign-pemberi"]]
+      [data.meta["p-role-pemohon"] || "Pemohon", data.meta["p-sign-pemohon"]],
+      [(data.meta["p-role-pengawas"] || "Pengawas") + " (persetujuan)", data.meta["p-sign-pengawas"]],
+      [data.meta["p-role-pemberi"] || "Pemberi Izin", data.meta["p-sign-pemberi"]]
     ];
     headers = ["No", "Item Checklist Keselamatan", "Status"];
-    CHECKLIST_ITEMS.forEach(function (item, i) {
-      rows.push([i + 1, item, data.checklist[i] ? "✓ Sudah" : "— Belum"]);
+    data.checklist.forEach(function (it, i) {
+      rows.push([i + 1, it.text, it.checked ? "✓ Sudah" : "— Belum"]);
     });
   }
 

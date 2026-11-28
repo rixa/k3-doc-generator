@@ -229,9 +229,18 @@ table.matrix th { background: #e4ebf0; color: var(--blue-dark); border-color: va
 /* ---------- Permit ---------- */
 .section-title { color: var(--blue-dark); font-size: 1.05rem; margin: 22px 0 10px; }
 .checklist { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 28px; }
-.checklist li { break-inside: avoid; padding: 5px 0; font-size: 0.9rem; }
-.checklist label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
-.checklist input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; flex: none; }
+.checklist li { break-inside: avoid; padding: 3px 0; font-size: 0.9rem; display: flex; gap: 8px; align-items: flex-start; }
+.checklist input[type="checkbox"] { margin-top: 5px; width: 16px; height: 16px; flex: none; cursor: pointer; }
+.check-mark { display: none; flex: none; font-size: 1rem; line-height: 1.35; }
+.checklist .check-text {
+  flex: 1; min-width: 0; width: auto;
+  border: 1px solid transparent; background: transparent;
+  padding: 3px 5px; font-size: 0.9rem;
+}
+.checklist .check-text:hover { border-color: var(--border); }
+.checklist .check-text:focus { border-color: #85c1e9; background: #fdfefe; }
+.checklist .btn-del { flex: none; margin-top: 1px; }
+.checklist-actions { margin-top: 10px; }
 
 .sign-grid {
   display: grid;
@@ -240,7 +249,13 @@ table.matrix th { background: #e4ebf0; color: var(--blue-dark); border-color: va
   margin-top: 10px;
 }
 .sign-box { text-align: center; }
-.sign-role { font-weight: 700; color: var(--blue-dark); margin: 0 0 6px; }
+.sign-box .sign-role-input {
+  font-weight: 700; color: var(--blue-dark); text-align: center;
+  border: 1px solid transparent; background: transparent;
+  margin-bottom: 6px; padding: 3px 5px;
+}
+.sign-box .sign-role-input:hover { border-color: var(--border); }
+.sign-box .sign-role-input:focus { border-color: #85c1e9; background: #fdfefe; }
 .sign-line { border-bottom: 1.5px solid var(--text); height: 64px; margin-bottom: 8px; }
 .sign-box input { text-align: center; }
 
@@ -287,7 +302,11 @@ footer {
   tbody tr:nth-child(even) { background: transparent; }
   .risk-cell, .matrix td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-  .checklist input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; }
+  /* Checklist prints as ☑/☐ marks + plain text; edit controls hidden */
+  .checklist input[type="checkbox"] { display: none; }
+  .check-mark { display: inline; }
+  .checklist .check-text { border: none; border-bottom: none; padding: 2px 0; }
+  .sign-box .sign-role-input { border: none; border-bottom: none; }
   .sign-box input { border-bottom: none; font-weight: 600; }
 
   .matrix-box { page-break-inside: avoid; }

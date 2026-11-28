@@ -12,8 +12,8 @@ Aplikasi web statis berbahasa Indonesia untuk menyusun dokumen Keselamatan dan K
   - Tabel langkah kerja, bahaya potensial, tindakan pengendalian, dan APD yang digunakan. Tambah/hapus baris.
 - **Permit Kerja**
   - Form jenis pekerjaan (listrik, ketinggian, hot work, ruang terbatas, penggalian, lainnya), lokasi, waktu mulai–selesai, pelaksana, pengawas, dan deskripsi pekerjaan.
-  - Checklist keselamatan 12 item (LOTO, APD, APAR, toolbox meeting, dll.).
-  - Blok tanda tangan Pemohon, Pengawas, dan Pemberi Izin.
+  - Checklist keselamatan **bisa diedit penuh**: ubah teks tiap item langsung di tempatnya, tambah item baru dengan tombol **＋ Tambah Item**, hapus item dengan tombol ✕. Item standar bawaan ada 12 (LOTO, APD, APAR, toolbox meeting, dll.).
+  - Blok tanda tangan dengan **label peran yang bisa diedit** (bawaan: Pemohon, Pengawas, Pemberi Izin) — sesuaikan dengan jabatan di perusahaan Anda.
 - **Cetak / PDF** — mencetak hanya dokumen yang sedang aktif dalam layout tabel formal (tombol dan navigasi disembunyikan saat cetak).
 - **Export Excel** — mengunduh tabel aktif sebagai file `.xls`.
 - **Simpan / Muat** — data tersimpan di `localStorage` browser; tombol **Data Contoh** memuat contoh pekerjaan kelistrikan, tombol **Kosongkan** mengosongkan formulir.
@@ -23,7 +23,7 @@ Aplikasi web statis berbahasa Indonesia untuk menyusun dokumen Keselamatan dan K
 
 1. Buka `index.html` di browser (klik dua kali file-nya, atau buka lewat GitHub Pages bila di-deploy).
 2. Pilih tab dokumen: HIRADC, JSA, atau Permit Kerja.
-3. Isi data di kepala dokumen dan tabel. Tambah baris dengan tombol **+ Tambah Baris**, hapus baris dengan tombol ✕.
+3. Isi data di kepala dokumen dan tabel. Tambah baris dengan tombol **+ Tambah Baris**, hapus baris dengan tombol ✕. Di tab Permit Kerja, teks checklist bisa diklik dan diubah langsung; tombol **＋ Tambah Item** menambah item baru dan ✕ menghapus item.
 4. Klik **Simpan** untuk menyimpan isian di browser, **Muat** untuk memanggilnya kembali.
 5. Klik **Cetak / PDF** untuk mencetak atau menyimpan sebagai PDF, atau **Export Excel** untuk file spreadsheet.
 
@@ -32,6 +32,11 @@ Aplikasi web statis berbahasa Indonesia untuk menyusun dokumen Keselamatan dan K
 - 100% berjalan di browser (client-side): HTML + CSS + JavaScript vanilla, tanpa server, tanpa dependensi eksternal/CDN — bisa dipakai offline.
 - Data hanya tersimpan di browser pengguna (`localStorage`), tidak dikirim ke mana pun.
 - Responsif untuk penggunaan di ponsel.
+
+## Update
+
+- **Checklist Permit Kerja kini bisa diedit penuh** — teks tiap item bisa diubah, item bisa ditambah (**＋ Tambah Item**) dan dihapus (✕); item custom beserta status centangnya ikut tersimpan di `localStorage`. Tombol **Data Contoh** mengembalikan 12 item standar; **Kosongkan** menghilangkan centang tetapi mempertahankan item yang ada. Saat dicetak, checklist tampil sebagai tanda ☑/☐ + teks item (kontrol edit disembunyikan).
+- **Label peran tanda tangan bisa diedit** — Pemohon / Pengawas / Pemberi Izin dapat diganti sesuai jabatan di perusahaan, dan ikut tersimpan serta tampil di hasil cetak dan Export Excel.
 
 ## Catatan
 

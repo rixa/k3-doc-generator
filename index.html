@@ -185,21 +185,24 @@
 
   <h3 class="section-title">Checklist Keselamatan</h3>
   <ul class="checklist" id="permit-checklist"></ul>
+  <div class="checklist-actions no-print">
+    <button class="btn" onclick="addChecklistItem(null, true)">＋ Tambah Item</button>
+  </div>
 
   <h3 class="section-title">Persetujuan</h3>
   <div class="sign-grid">
     <div class="sign-box">
-      <p class="sign-role">Pemohon</p>
+      <input type="text" class="sign-role-input" id="p-role-pemohon" value="Pemohon" aria-label="Label peran pemohon">
       <div class="sign-line"></div>
       <input type="text" id="p-sign-pemohon" placeholder="Nama pemohon">
     </div>
     <div class="sign-box">
-      <p class="sign-role">Pengawas</p>
+      <input type="text" class="sign-role-input" id="p-role-pengawas" value="Pengawas" aria-label="Label peran pengawas">
       <div class="sign-line"></div>
       <input type="text" id="p-sign-pengawas" placeholder="Nama pengawas">
     </div>
     <div class="sign-box">
-      <p class="sign-role">Pemberi Izin</p>
+      <input type="text" class="sign-role-input" id="p-role-pemberi" value="Pemberi Izin" aria-label="Label peran pemberi izin">
       <div class="sign-line"></div>
       <input type="text" id="p-sign-pemberi" placeholder="Nama pemberi izin">
     </div>
