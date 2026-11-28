@@ -38,12 +38,6 @@
     <label>Tanggal
       <input type="date" id="h-tanggal">
     </label>
-    <label>Disusun Oleh
-      <input type="text" id="h-disusun" placeholder="Nama penyusun">
-    </label>
-    <label>Disetujui Oleh
-      <input type="text" id="h-disetujui" placeholder="Nama pemberi persetujuan">
-    </label>
   </div>
 
   <div class="table-wrap">
@@ -73,6 +67,7 @@
     <button class="btn" onclick="addHiradcRow()">+ Tambah Baris</button>
     <button class="btn" onclick="window.print()">Cetak / PDF</button>
     <button class="btn" onclick="exportExcel('hiradc')">Export Excel</button>
+    <button class="btn" onclick="exportWord('hiradc')">Export Word</button>
   </div>
 
   <div class="matrix-box">
@@ -95,6 +90,22 @@
       <p><strong>Skala Severity:</strong> 1 = Sangat Ringan (P3K), 2 = Ringan (perawatan medis), 3 = Sedang (kehilangan hari kerja), 4 = Berat (cacat permanen), 5 = Sangat Berat (kematian)</p>
     </div>
   </div>
+
+  <div class="sign-section">
+    <h3 class="section-title">Persetujuan</h3>
+    <div class="sign-grid">
+      <div class="sign-box">
+        <input type="text" class="sign-role-input" id="h-role-disusun" value="Disusun Oleh" aria-label="Label peran penyusun">
+        <div class="sign-line"></div>
+        <input type="text" id="h-disusun" placeholder="Nama penyusun">
+      </div>
+      <div class="sign-box">
+        <input type="text" class="sign-role-input" id="h-role-disetujui" value="Disetujui Oleh" aria-label="Label peran pemberi persetujuan">
+        <div class="sign-line"></div>
+        <input type="text" id="h-disetujui" placeholder="Nama pemberi persetujuan">
+      </div>
+    </div>
+  </div>
 </section>
 
 <!-- ===================== JSA ===================== -->
@@ -114,12 +125,6 @@
     <label>Tanggal
       <input type="date" id="j-tanggal">
     </label>
-    <label>Tim Pelaksana
-      <input type="text" id="j-tim" placeholder="Nama anggota tim">
-    </label>
-    <label>Pengawas
-      <input type="text" id="j-pengawas" placeholder="Nama pengawas">
-    </label>
   </div>
 
   <div class="table-wrap">
@@ -138,10 +143,27 @@
     </table>
   </div>
 
+  <div class="sign-section">
+    <h3 class="section-title">Persetujuan</h3>
+    <div class="sign-grid">
+      <div class="sign-box">
+        <input type="text" class="sign-role-input" id="j-role-pengawas" value="Pengawas Lapangan" aria-label="Label peran pengawas">
+        <div class="sign-line"></div>
+        <input type="text" id="j-pengawas" placeholder="Nama pengawas">
+      </div>
+      <div class="sign-box">
+        <input type="text" class="sign-role-input" id="j-role-tim" value="Perwakilan Tim Pelaksana" aria-label="Label peran tim pelaksana">
+        <div class="sign-line"></div>
+        <input type="text" id="j-tim" placeholder="Nama perwakilan tim">
+      </div>
+    </div>
+  </div>
+
   <div class="doc-actions no-print">
     <button class="btn" onclick="addJsaRow()">+ Tambah Baris</button>
     <button class="btn" onclick="window.print()">Cetak / PDF</button>
     <button class="btn" onclick="exportExcel('jsa')">Export Excel</button>
+    <button class="btn" onclick="exportWord('jsa')">Export Word</button>
   </div>
 </section>
 
@@ -211,6 +233,7 @@
   <div class="doc-actions no-print">
     <button class="btn" onclick="window.print()">Cetak / PDF</button>
     <button class="btn" onclick="exportExcel('permit')">Export Excel</button>
+    <button class="btn" onclick="exportWord('permit')">Export Word</button>
   </div>
 </section>
 

@@ -242,6 +242,7 @@ table.matrix th { background: #e4ebf0; color: var(--blue-dark); border-color: va
 .checklist .btn-del { flex: none; margin-top: 1px; }
 .checklist-actions { margin-top: 10px; }
 
+.sign-section { margin-top: 24px; }
 .sign-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -308,6 +309,7 @@ footer {
   .checklist .check-text { border: none; border-bottom: none; padding: 2px 0; }
   .sign-box .sign-role-input { border: none; border-bottom: none; }
   .sign-box input { border-bottom: none; font-weight: 600; }
+  .sign-section, .sign-grid { page-break-inside: avoid; }
 
   .matrix-box { page-break-inside: avoid; }
   @page { size: A4 landscape; margin: 12mm; }

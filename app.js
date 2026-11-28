@@ -279,7 +279,9 @@ function collectData() {
   var data = { meta: {}, hiradc: [], jsa: [], checklist: [] };
 
   ["h-perusahaan","h-departemen","h-tanggal","h-disusun","h-disetujui",
+   "h-role-disusun","h-role-disetujui",
    "j-pekerjaan","j-lokasi","j-tanggal","j-tim","j-pengawas",
+   "j-role-pengawas","j-role-tim",
    "p-jenis","p-lokasi","p-mulai","p-selesai","p-pelaksana","p-pengawas",
    "p-deskripsi","p-sign-pemohon","p-sign-pengawas","p-sign-pemberi",
    "p-role-pemohon","p-role-pengawas","p-role-pemberi"
@@ -317,11 +319,26 @@ function collectData() {
   return data;
 }
 
+/* Default signature role labels (used when saved data predates them). */
+var ROLE_DEFAULTS = {
+  "h-role-disusun": "Disusun Oleh",
+  "h-role-disetujui": "Disetujui Oleh",
+  "j-role-pengawas": "Pengawas Lapangan",
+  "j-role-tim": "Perwakilan Tim Pelaksana",
+  "p-role-pemohon": "Pemohon",
+  "p-role-pengawas": "Pengawas",
+  "p-role-pemberi": "Pemberi Izin"
+};
+
 function applyData(data) {
   if (!data) return;
   Object.keys(data.meta || {}).forEach(function (id) {
     var el = document.getElementById(id);
     if (el) el.value = data.meta[id];
+  });
+  Object.keys(ROLE_DEFAULTS).forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el && !(data.meta && data.meta[id])) el.value = ROLE_DEFAULTS[id];
   });
   document.getElementById("hiradc-body").innerHTML = "";
   (data.hiradc || []).forEach(addHiradcRow);
@@ -381,11 +398,15 @@ function loadSamples() {
       "h-tanggal": today,
       "h-disusun": "Tim K3",
       "h-disetujui": "Supervisor Maintenance",
+      "h-role-disusun": "Disusun Oleh",
+      "h-role-disetujui": "Disetujui Oleh",
       "j-pekerjaan": "Pemasangan dan penarikan kabel panel distribusi",
       "j-lokasi": "Ruang Panel Lantai 2",
       "j-tanggal": today,
       "j-tim": "Teknisi Listrik (3 orang)",
       "j-pengawas": "Supervisor Maintenance",
+      "j-role-pengawas": "Pengawas Lapangan",
+      "j-role-tim": "Perwakilan Tim Pelaksana",
       "p-jenis": "Pekerjaan Listrik",
       "p-lokasi": "Ruang Panel Lantai 2",
       "p-pelaksana": "Teknisi Listrik",
@@ -485,89 +506,222 @@ function loadSamples() {
   setStatus("Data contoh dimuat ✓");
 }
 
-/* ---------- Export Excel (.xls via HTML table blob) ---------- */
+/* ---------- Export (Excel .xls & Word .doc via HTML blobs) ---------- */
 function esc(s) {
   return String(s == null ? "" : s)
     .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function exportExcel(which) {
-  var title, headers, rows = [], metaLines = [];
+function downloadBlob(content, type, filename) {
+  var blob = new Blob(["\ufeff" + content], { type: type });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+}
+
+var RISK_BG = { "risk-low": "#d5f5e3", "risk-med": "#fef9e7", "risk-high": "#fdebd0", "risk-ext": "#fadbd8" };
+
+/* Shared data for both exports: title, meta lines, table, signature blocks. */
+function buildExportData(which) {
   var data = collectData();
+  var m = data.meta;
 
   if (which === "hiradc") {
-    title = "HIRADC";
-    metaLines = [
-      ["Perusahaan", data.meta["h-perusahaan"]],
-      ["Departemen / Area", data.meta["h-departemen"]],
-      ["Tanggal", data.meta["h-tanggal"]],
-      ["Disusun Oleh", data.meta["h-disusun"]],
-      ["Disetujui Oleh", data.meta["h-disetujui"]]
-    ];
-    headers = ["No", "Aktivitas / Pekerjaan", "Bahaya", "Risiko / Dampak", "L", "S",
-               "Tingkat Risiko", "Pengendalian", "L Sisa", "S Sisa", "Risiko Sisa", "PIC"];
+    var rows = [], styles = [];
     data.hiradc.forEach(function (r, i) {
       var sc = (+r.l) * (+r.s), sc2 = (+r.ls) * (+r.ss);
       rows.push([i + 1, r.aktivitas, r.bahaya, r.risiko, r.l, r.s,
                  sc + " (" + riskInfo(sc).label + ")", r.pengendalian,
                  r.ls, r.ss, sc2 + " (" + riskInfo(sc2).label + ")", r.pic]);
+      var st = new Array(12).fill(null);
+      st[6] = "background-color:" + RISK_BG[riskInfo(sc).cls] + ";font-weight:bold;text-align:center";
+      st[10] = "background-color:" + RISK_BG[riskInfo(sc2).cls] + ";font-weight:bold;text-align:center";
+      styles.push(st);
     });
-  } else if (which === "jsa") {
-    title = "JSA";
-    metaLines = [
-      ["Nama Pekerjaan", data.meta["j-pekerjaan"]],
-      ["Lokasi", data.meta["j-lokasi"]],
-      ["Tanggal", data.meta["j-tanggal"]],
-      ["Tim Pelaksana", data.meta["j-tim"]],
-      ["Pengawas", data.meta["j-pengawas"]]
-    ];
-    headers = ["No", "Langkah Kerja", "Bahaya Potensial", "Tindakan Pengendalian", "APD yang Digunakan"];
-    data.jsa.forEach(function (r, i) {
-      rows.push([i + 1, r.langkah, r.bahaya, r.pengendalian, r.apd]);
-    });
-  } else {
-    title = "Permit Kerja";
-    metaLines = [
-      ["Jenis Pekerjaan", data.meta["p-jenis"]],
-      ["Lokasi", data.meta["p-lokasi"]],
-      ["Tanggal & Jam Mulai", data.meta["p-mulai"]],
-      ["Tanggal & Jam Selesai", data.meta["p-selesai"]],
-      ["Pelaksana", data.meta["p-pelaksana"]],
-      ["Pengawas", data.meta["p-pengawas"]],
-      ["Deskripsi Pekerjaan", data.meta["p-deskripsi"]],
-      [data.meta["p-role-pemohon"] || "Pemohon", data.meta["p-sign-pemohon"]],
-      [(data.meta["p-role-pengawas"] || "Pengawas") + " (persetujuan)", data.meta["p-sign-pengawas"]],
-      [data.meta["p-role-pemberi"] || "Pemberi Izin", data.meta["p-sign-pemberi"]]
-    ];
-    headers = ["No", "Item Checklist Keselamatan", "Status"];
-    data.checklist.forEach(function (it, i) {
-      rows.push([i + 1, it.text, it.checked ? "✓ Sudah" : "— Belum"]);
-    });
+    return {
+      title: "HIRADC",
+      subtitle: "Hazard Identification, Risk Assessment and Determining Control",
+      filename: "hiradc", landscape: true, fontPt: 9,
+      metaLines: [
+        ["Perusahaan", m["h-perusahaan"]],
+        ["Departemen / Area", m["h-departemen"]],
+        ["Tanggal", m["h-tanggal"]]
+      ],
+      headers: ["No", "Aktivitas / Pekerjaan", "Bahaya", "Risiko / Dampak", "L", "S",
+                "Tingkat Risiko", "Pengendalian", "L Sisa", "S Sisa", "Risiko Sisa", "PIC"],
+      colWidths: [4, 14, 13, 13, 5, 5, 9, 16, 6, 6, 9, 9],
+      rows: rows, cellStyles: styles,
+      signatures: [
+        { role: m["h-role-disusun"] || "Disusun Oleh", name: m["h-disusun"] },
+        { role: m["h-role-disetujui"] || "Disetujui Oleh", name: m["h-disetujui"] }
+      ],
+      note: "Keterangan: Tingkat Risiko = L × S — 1–4 Rendah, 5–9 Sedang, 10–16 Tinggi, 17–25 Ekstrem."
+    };
   }
 
-  var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
-  html += "<h2>" + esc(title) + "</h2><table border='1'>";
-  metaLines.forEach(function (m) {
-    html += "<tr><td><b>" + esc(m[0]) + "</b></td><td colspan='" + (headers.length - 1) + "'>" + esc(m[1]) + "</td></tr>";
+  if (which === "jsa") {
+    var jrows = [];
+    data.jsa.forEach(function (r, i) {
+      jrows.push([i + 1, r.langkah, r.bahaya, r.pengendalian, r.apd]);
+    });
+    return {
+      title: "JSA",
+      subtitle: "Job Safety Analysis",
+      filename: "jsa", landscape: false, fontPt: 10,
+      metaLines: [
+        ["Nama Pekerjaan", m["j-pekerjaan"]],
+        ["Lokasi", m["j-lokasi"]],
+        ["Tanggal", m["j-tanggal"]]
+      ],
+      headers: ["No", "Langkah Kerja", "Bahaya Potensial", "Tindakan Pengendalian", "APD yang Digunakan"],
+      colWidths: [5, 26, 22, 27, 20],
+      rows: jrows, cellStyles: null,
+      signatures: [
+        { role: m["j-role-pengawas"] || "Pengawas Lapangan", name: m["j-pengawas"] },
+        { role: m["j-role-tim"] || "Perwakilan Tim Pelaksana", name: m["j-tim"] }
+      ],
+      note: ""
+    };
+  }
+
+  var prows = [];
+  data.checklist.forEach(function (it, i) {
+    prows.push([i + 1, it.text, it.checked ? "☑ Sudah" : "☐ Belum"]);
   });
-  html += "</table><br><table border='1'><tr>";
-  headers.forEach(function (h) { html += "<th>" + esc(h) + "</th>"; });
+  return {
+    title: "Permit Kerja",
+    subtitle: "Izin Kerja / Work Permit",
+    filename: "permit-kerja", landscape: false, fontPt: 10,
+    metaLines: [
+      ["Jenis Pekerjaan", m["p-jenis"]],
+      ["Lokasi", m["p-lokasi"]],
+      ["Tanggal & Jam Mulai", m["p-mulai"]],
+      ["Tanggal & Jam Selesai", m["p-selesai"]],
+      ["Pelaksana", m["p-pelaksana"]],
+      ["Pengawas", m["p-pengawas"]],
+      ["Deskripsi Pekerjaan", m["p-deskripsi"]]
+    ],
+    headers: ["No", "Item Checklist Keselamatan", "Status"],
+    colWidths: [6, 74, 20],
+    rows: prows, cellStyles: null,
+    signatures: [
+      { role: m["p-role-pemohon"] || "Pemohon", name: m["p-sign-pemohon"] },
+      { role: m["p-role-pengawas"] || "Pengawas", name: m["p-sign-pengawas"] },
+      { role: m["p-role-pemberi"] || "Pemberi Izin", name: m["p-sign-pemberi"] }
+    ],
+    note: ""
+  };
+}
+
+function exportExcel(which) {
+  var d = buildExportData(which);
+  var html = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body>';
+  html += "<h2>" + esc(d.title) + "</h2><table border='1'>";
+  d.metaLines.forEach(function (ml) {
+    html += "<tr><td><b>" + esc(ml[0]) + "</b></td><td colspan='" + (d.headers.length - 1) + "'>" + esc(ml[1]) + "</td></tr>";
+  });
+  html += "</table><br><table border='1'><colgroup>";
+  d.colWidths.forEach(function (w) { html += '<col width="' + (w * 9) + '">'; });
+  html += "</colgroup><tr>";
+  d.headers.forEach(function (h) {
+    html += '<th bgcolor="#1a5276" style="color:#ffffff">' + esc(h) + "</th>";
+  });
   html += "</tr>";
-  rows.forEach(function (r) {
+  d.rows.forEach(function (r, ri) {
     html += "<tr>";
-    r.forEach(function (c) { html += "<td>" + esc(c) + "</td>"; });
+    r.forEach(function (c, ci) {
+      var st = d.cellStyles && d.cellStyles[ri] && d.cellStyles[ri][ci];
+      html += "<td" + (st ? ' style="' + st + '"' : "") + ">" + esc(c) + "</td>";
+    });
     html += "</tr>";
   });
-  html += "</table></body></html>";
+  html += "</table>";
+  if (d.note) html += "<p>" + esc(d.note) + "</p>";
 
-  var blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel" });
-  var a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = title.replace(/\s+/g, "-").toLowerCase() + ".xls";
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(a.href);
+  /* Signature block: role row, blank signing space, name row. */
+  var span = Math.max(1, Math.floor(d.headers.length / d.signatures.length));
+  html += "<br><table><tr>";
+  d.signatures.forEach(function (s) {
+    html += "<td colspan='" + span + "' align='center'><b>" + esc(s.role) + "</b></td>";
+  });
+  html += "</tr><tr height='60'>";
+  d.signatures.forEach(function () { html += "<td colspan='" + span + "'></td>"; });
+  html += "</tr><tr>";
+  d.signatures.forEach(function (s) {
+    html += "<td colspan='" + span + "' align='center'><b>" + esc(s.name) + "</b></td>";
+  });
+  html += "</tr></table></body></html>";
+
+  downloadBlob(html, "application/vnd.ms-excel", d.filename + ".xls");
+}
+
+function exportWord(which) {
+  var d = buildExportData(which);
+  var size = d.landscape ? "29.7cm 21.0cm" : "21.0cm 29.7cm";
+  var orient = d.landscape ? "landscape" : "portrait";
+  var fs = d.fontPt + "pt";
+  var thStyle = "background-color:#1a5276;color:#ffffff;font-weight:bold;border:1pt solid #154360;padding:4pt;font-size:" + fs + ";text-align:center;vertical-align:middle";
+  var tdStyle = "border:1pt solid #808080;padding:3pt;font-size:" + fs + ";vertical-align:top";
+
+  var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
+    '<head><meta charset="UTF-8"><title>' + esc(d.title) + "</title>" +
+    '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
+    "<style>" +
+    "@page Section1 { size: " + size + "; mso-page-orientation: " + orient + "; margin: 1.5cm 1.5cm 1.5cm 1.5cm; mso-header-margin: 0.8cm; mso-footer-margin: 0.8cm; }" +
+    "div.Section1 { page: Section1; }" +
+    "body { font-family: Calibri, Arial, sans-serif; font-size: 10pt; color: #000000; }" +
+    "p { margin: 0 0 6pt 0; }" +
+    "table { border-collapse: collapse; width: 100%; mso-table-layout-alt: fixed; }" +
+    "</style></head><body><div class=\"Section1\">";
+
+  /* Title block */
+  html += '<p align="center" style="font-size:16pt;font-weight:bold;margin:0">' + esc(d.title) + "</p>";
+  html += '<p align="center" style="font-size:11pt;margin:0 0 12pt 0">' + esc(d.subtitle) + "</p>";
+
+  /* Meta info table */
+  html += '<table style="margin-bottom:12pt">';
+  d.metaLines.forEach(function (ml) {
+    html += '<tr><td style="width:26%;font-weight:bold;font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[0]) +
+            '</td><td style="width:2%;font-size:10pt;padding:2pt 0;vertical-align:top">:</td>' +
+            '<td style="font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[1]) + "</td></tr>";
+  });
+  html += "</table>";
+
+  /* Main table */
+  html += "<table><colgroup>";
+  d.colWidths.forEach(function (w) { html += '<col style="width:' + w + '%">'; });
+  html += "</colgroup><thead><tr>";
+  d.headers.forEach(function (h) { html += '<th style="' + thStyle + '">' + esc(h) + "</th>"; });
+  html += "</tr></thead><tbody>";
+  d.rows.forEach(function (r, ri) {
+    html += "<tr>";
+    r.forEach(function (c, ci) {
+      var extra = (d.cellStyles && d.cellStyles[ri] && d.cellStyles[ri][ci]) || "";
+      var align = ci === 0 ? "text-align:center;" : "";
+      html += '<td style="' + tdStyle + ";" + align + extra + '">' + esc(c) + "</td>";
+    });
+    html += "</tr>";
+  });
+  html += "</tbody></table>";
+  if (d.note) html += '<p style="font-size:9pt;margin-top:6pt">' + esc(d.note) + "</p>";
+
+  /* Signature block */
+  var sigW = Math.floor(100 / d.signatures.length);
+  html += '<table style="margin-top:24pt"><tr>';
+  d.signatures.forEach(function (s) {
+    html += '<td style="width:' + sigW + '%;text-align:center;font-size:10pt;vertical-align:top;padding:0 8pt">' +
+            '<p style="font-weight:bold;margin:0">' + esc(s.role) + "</p>" +
+            '<p style="height:42pt;border-bottom:1pt solid #000000;margin:0 6pt"></p>' +
+            '<p style="font-weight:bold;margin:4pt 0 0 0">' + esc(s.name) + "</p></td>";
+  });
+  html += "</tr></table>";
+
+  html += "</div></body></html>";
+  downloadBlob(html, "application/msword", d.filename + ".doc");
 }
 
 /* ---------- Init ---------- */
