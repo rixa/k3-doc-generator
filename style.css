@@ -1,0 +1,295 @@
+/* ===== K3 Document Generator — style.css ===== */
+* { box-sizing: border-box; }
+
+:root {
+  --blue: #1a5276;
+  --blue-dark: #154360;
+  --border: #c9d4dd;
+  --bg: #f2f5f7;
+  --text: #1c2b33;
+  --muted: #5d6d7e;
+  --low: #27ae60;
+  --med: #f1c40f;
+  --high: #e67e22;
+  --ext: #c0392b;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.45;
+}
+
+/* ---------- Header & tabs ---------- */
+.app-header {
+  background: var(--blue);
+  color: #fff;
+  padding: 20px 16px 14px;
+  text-align: center;
+}
+.app-header h1 { margin: 0 0 4px; font-size: 1.5rem; }
+.app-header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  padding: 10px 8px 0;
+  flex-wrap: wrap;
+}
+.tab-btn {
+  border: 1px solid var(--border);
+  border-bottom: none;
+  background: #e4ebf0;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 8px 8px 0 0;
+  color: var(--muted);
+}
+.tab-btn.active {
+  background: #fff;
+  color: var(--blue-dark);
+  box-shadow: 0 -2px 6px rgba(0,0,0,0.06);
+}
+
+/* ---------- Document card ---------- */
+main { max-width: 1280px; margin: 0 auto; padding: 0 10px 10px; }
+
+.doc {
+  display: none;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 0 8px 8px 8px;
+  padding: 22px 20px 26px;
+}
+.doc.active { display: block; }
+
+.doc-head { text-align: center; margin-bottom: 16px; }
+.doc-head h2 {
+  margin: 0;
+  font-size: 1.6rem;
+  letter-spacing: 1px;
+  color: var(--blue-dark);
+}
+.doc-sub { margin: 2px 0 0; color: var(--muted); font-size: 0.9rem; }
+
+/* ---------- Meta form grid ---------- */
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px 18px;
+  margin-bottom: 18px;
+}
+.meta-grid label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--blue-dark);
+  gap: 4px;
+}
+.meta-grid label.full { grid-column: 1 / -1; }
+input[type="text"], input[type="date"], input[type="datetime-local"],
+select, textarea {
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: #fdfefe;
+  width: 100%;
+}
+textarea { resize: vertical; min-height: 38px; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid #85c1e9;
+  border-color: #85c1e9;
+}
+
+/* ---------- Tables ---------- */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  min-width: 720px;
+}
+thead th {
+  background: var(--blue);
+  color: #fff;
+  padding: 8px 6px;
+  border: 1px solid var(--blue-dark);
+  font-weight: 600;
+  text-align: center;
+  vertical-align: middle;
+}
+tbody td {
+  border: 1px solid var(--border);
+  padding: 5px;
+  vertical-align: top;
+}
+tbody td input, tbody td select, tbody td textarea {
+  border: none;
+  background: transparent;
+  padding: 4px;
+}
+tbody td textarea { min-height: 44px; }
+tbody tr:nth-child(even) { background: #f7fafc; }
+
+.col-no { width: 36px; text-align: center; }
+.col-num { width: 86px; }
+.col-risk { width: 104px; }
+.col-act { width: 36px; }
+td.col-no { text-align: center; font-weight: 600; padding-top: 10px; }
+
+.risk-cell {
+  text-align: center;
+  font-weight: 700;
+  padding-top: 10px;
+  border-radius: 4px;
+}
+.risk-low  { background: #d5f5e3; color: #145a32; }
+.risk-med  { background: #fef9e7; color: #7d6608; }
+.risk-high { background: #fdebd0; color: #7e5109; }
+.risk-ext  { background: #fadbd8; color: #78281f; }
+
+.btn-del {
+  border: none;
+  background: transparent;
+  color: var(--ext);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+}
+.btn-del:hover { font-weight: 700; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  border: 1px solid var(--blue);
+  background: #fff;
+  color: var(--blue-dark);
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 4px 4px 4px 0;
+}
+.btn:hover { background: #eaf2f8; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: var(--blue-dark); }
+.btn.danger { border-color: var(--ext); color: var(--ext); }
+.btn.danger:hover { background: #fdedec; }
+
+.doc-actions { margin-top: 14px; }
+.global-actions {
+  max-width: 1280px;
+  margin: 14px auto 0;
+  padding: 0 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.save-status { font-size: 0.85rem; color: var(--low); margin-left: 8px; }
+
+/* ---------- Risk matrix ---------- */
+.matrix-box { margin-top: 26px; border-top: 2px solid var(--border); padding-top: 16px; }
+.matrix-box h3 { margin: 0 0 10px; color: var(--blue-dark); font-size: 1.05rem; }
+.matrix-wrap { display: flex; align-items: center; gap: 10px; overflow-x: auto; }
+.matrix-y-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.matrix-x-label { text-align: center; font-weight: 600; font-size: 0.85rem; color: var(--muted); margin-top: 4px; }
+table.matrix { min-width: 0; width: auto; }
+table.matrix td, table.matrix th {
+  width: 46px; height: 38px;
+  text-align: center;
+  border: 1px solid #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+table.matrix th { background: #e4ebf0; color: var(--blue-dark); border-color: var(--border); }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 16px; padding: 0; margin: 12px 0 6px; font-size: 0.85rem; }
+.legend .sw { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 5px; border: 1px solid rgba(0,0,0,0.15); }
+.sw.risk-low { background: var(--low); }
+.sw.risk-med { background: var(--med); }
+.sw.risk-high { background: var(--high); }
+.sw.risk-ext { background: var(--ext); }
+.scale-ref { font-size: 0.82rem; color: var(--muted); }
+.scale-ref p { margin: 3px 0; }
+
+/* ---------- Permit ---------- */
+.section-title { color: var(--blue-dark); font-size: 1.05rem; margin: 22px 0 10px; }
+.checklist { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 28px; }
+.checklist li { break-inside: avoid; padding: 5px 0; font-size: 0.9rem; }
+.checklist label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.checklist input[type="checkbox"] { margin-top: 3px; width: 16px; height: 16px; flex: none; }
+
+.sign-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 24px;
+  margin-top: 10px;
+}
+.sign-box { text-align: center; }
+.sign-role { font-weight: 700; color: var(--blue-dark); margin: 0 0 6px; }
+.sign-line { border-bottom: 1.5px solid var(--text); height: 64px; margin-bottom: 8px; }
+.sign-box input { text-align: center; }
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 18px 12px 26px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 640px) {
+  .app-header h1 { font-size: 1.2rem; }
+  .doc { padding: 16px 10px 20px; }
+  .checklist { columns: 1; }
+  .tab-btn { padding: 9px 14px; font-size: 0.88rem; }
+}
+
+/* ---------- Print: only the active document ---------- */
+@media print {
+  body { background: #fff; }
+  .no-print, .app-header, .tabs, .global-actions, footer { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .doc { display: none; border: none; border-radius: 0; padding: 0; }
+  .doc.active { display: block; }
+
+  /* Header fields print as plain text */
+  .meta-grid { grid-template-columns: repeat(3, 1fr); gap: 6px 14px; }
+  input[type="text"], input[type="date"], input[type="datetime-local"],
+  select, textarea {
+    border: none;
+    border-bottom: 1px dotted #999;
+    border-radius: 0;
+    background: transparent;
+    padding: 2px 2px 3px;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  tbody td input, tbody td select, tbody td textarea { border-bottom: none; }
+
+  table { min-width: 0; font-size: 0.78rem; }
+  thead th { background: #d6e4ef !important; color: #000; border-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  tbody td { border-color: #000; }
+  tbody tr:nth-child(even) { background: transparent; }
+  .risk-cell, .matrix td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+  .checklist input[type="checkbox"] { appearance: auto; -webkit-appearance: auto; }
+  .sign-box input { border-bottom: none; font-weight: 600; }
+
+  .matrix-box { page-break-inside: avoid; }
+  @page { size: A4 landscape; margin: 12mm; }
+}
