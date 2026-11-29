@@ -667,6 +667,12 @@ function exportWord(which) {
   var thStyle = "background-color:#1a5276;color:#ffffff;font-weight:bold;border:1pt solid #154360;padding:4pt;font-size:" + fs + ";text-align:center;vertical-align:middle";
   var tdStyle = "border:1pt solid #808080;padding:3pt;font-size:" + fs + ";vertical-align:top";
 
+  /* % widths on EVERY cell: LibreOffice ignores colgroup-only widths in
+     HTML .doc files and shrinks tables to content; per-cell % widths render
+     full-width in both Word and LibreOffice. */
+  var totalPct = d.colWidths.reduce(function (a, b) { return a + b; }, 0);
+  var colPct = d.colWidths.map(function (w) { return (w / totalPct * 100).toFixed(1); });
+
   var html = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word">' +
     '<head><meta charset="UTF-8"><title>' + esc(d.title) + "</title>" +
     '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom><w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
@@ -675,34 +681,35 @@ function exportWord(which) {
     "div.Section1 { page: Section1; }" +
     "body { font-family: Calibri, Arial, sans-serif; font-size: 10pt; color: #000000; }" +
     "p { margin: 0 0 6pt 0; }" +
-    "table { border-collapse: collapse; width: 100%; mso-table-layout-alt: fixed; }" +
+    "table { border-collapse: collapse; table-layout: fixed; mso-table-layout-alt: fixed; }" +
     "</style></head><body><div class=\"Section1\">";
 
   /* Title block */
   html += '<p align="center" style="font-size:16pt;font-weight:bold;margin:0">' + esc(d.title) + "</p>";
   html += '<p align="center" style="font-size:11pt;margin:0 0 12pt 0">' + esc(d.subtitle) + "</p>";
 
-  /* Meta info table */
-  html += '<table style="margin-bottom:12pt">';
+  /* Meta info table: % widths on every cell so it spans the page */
+  html += '<table width="100%" style="width:100%;margin-bottom:12pt">';
+  html += '<colgroup><col style="width:26%"><col style="width:2%"><col style="width:72%"></colgroup>';
   d.metaLines.forEach(function (ml) {
-    html += '<tr><td style="width:26%;font-weight:bold;font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[0]) +
-            '</td><td style="width:2%;font-size:10pt;padding:2pt 0;vertical-align:top">:</td>' +
-            '<td style="font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[1]) + "</td></tr>";
+    html += '<tr><td width="26%" style="width:26%;font-weight:bold;font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[0]) +
+            '</td><td width="2%" style="width:2%;font-size:10pt;padding:2pt 0;vertical-align:top">:</td>' +
+            '<td width="72%" style="width:72%;font-size:10pt;padding:2pt 4pt;vertical-align:top">' + esc(ml[1]) + "</td></tr>";
   });
   html += "</table>";
 
   /* Main table */
-  html += "<table><colgroup>";
-  d.colWidths.forEach(function (w) { html += '<col style="width:' + w + '%">'; });
+  html += '<table width="100%" style="width:100%"><colgroup>';
+  colPct.forEach(function (w) { html += '<col style="width:' + w + '%">'; });
   html += "</colgroup><thead><tr>";
-  d.headers.forEach(function (h) { html += '<th style="' + thStyle + '">' + esc(h) + "</th>"; });
+  d.headers.forEach(function (h, hi) { html += '<th width="' + colPct[hi] + '%" style="width:' + colPct[hi] + '%;' + thStyle + '">' + esc(h) + "</th>"; });
   html += "</tr></thead><tbody>";
   d.rows.forEach(function (r, ri) {
     html += "<tr>";
     r.forEach(function (c, ci) {
       var extra = (d.cellStyles && d.cellStyles[ri] && d.cellStyles[ri][ci]) || "";
       var align = ci === 0 ? "text-align:center;" : "";
-      html += '<td style="' + tdStyle + ";" + align + extra + '">' + esc(c) + "</td>";
+      html += '<td width="' + colPct[ci] + '%" style="width:' + colPct[ci] + '%;' + tdStyle + ";" + align + extra + '">' + esc(c) + "</td>";
     });
     html += "</tr>";
   });
@@ -710,10 +717,12 @@ function exportWord(which) {
   if (d.note) html += '<p style="font-size:9pt;margin-top:6pt">' + esc(d.note) + "</p>";
 
   /* Signature block */
-  var sigW = Math.floor(100 / d.signatures.length);
-  html += '<table style="margin-top:24pt"><tr>';
+  var sigPct = (100 / d.signatures.length).toFixed(1);
+  html += '<table width="100%" style="width:100%;margin-top:24pt"><colgroup>';
+  d.signatures.forEach(function () { html += '<col style="width:' + sigPct + '%">'; });
+  html += "</colgroup><tr>";
   d.signatures.forEach(function (s) {
-    html += '<td style="width:' + sigW + '%;text-align:center;font-size:10pt;vertical-align:top;padding:0 8pt">' +
+    html += '<td width="' + sigPct + '%" style="width:' + sigPct + '%;text-align:center;font-size:10pt;vertical-align:top;padding:0 8pt">' +
             '<p style="font-weight:bold;margin:0">' + esc(s.role) + "</p>" +
             '<p style="height:42pt;border-bottom:1pt solid #000000;margin:0 6pt"></p>' +
             '<p style="font-weight:bold;margin:4pt 0 0 0">' + esc(s.name) + "</p></td>";
