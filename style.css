@@ -297,20 +297,33 @@ footer {
   }
   tbody td input, tbody td select, tbody td textarea { border-bottom: none; }
 
-  table { min-width: 0; font-size: 0.78rem; }
+  table { min-width: 0; font-size: 0.68rem; }
+  tbody td { padding: 1px 3px; }
+  tbody td textarea { min-height: 0; }
+  .matrix td, .matrix th { padding: 2px 4px; font-size: 0.68rem; }
   thead th { background: #d6e4ef !important; color: #000; border-color: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   tbody td { border-color: #000; }
   tbody tr:nth-child(even) { background: transparent; }
   .risk-cell, .matrix td { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
   /* Checklist prints as ☑/☐ marks + plain text; edit controls hidden */
+  .checklist { columns: 1; }
   .checklist input[type="checkbox"] { display: none; }
   .check-mark { display: inline; }
-  .checklist .check-text { border: none; border-bottom: none; padding: 2px 0; }
+  .checklist .check-text { border: none; border-bottom: none; padding: 2px 0; font-size: 0.8rem; }
   .sign-box .sign-role-input { border: none; border-bottom: none; }
   .sign-box input { border-bottom: none; font-weight: 600; }
   .sign-section, .sign-grid { page-break-inside: avoid; }
+  .sign-section { margin-top: 14px; }
+  .doc-head { margin-bottom: 8px; }
+  .meta-grid { margin-bottom: 10px; }
+  .checklist li { padding: 2px 0; }
 
-  .matrix-box { page-break-inside: avoid; }
-  @page { size: A4 landscape; margin: 12mm; }
+  .matrix-box { page-break-inside: avoid; margin-top: 10px; padding-top: 8px; }
+  /* Per-doc orientation: HIRADC landscape, JSA & Permit portrait (fits 1 page) */
+  @page { size: A4; margin: 12mm; }
+  @page landscape-page { size: A4 landscape; margin: 12mm; }
+  @page portrait-page { size: A4 portrait; margin: 12mm; }
+  #tab-hiradc { page: landscape-page; }
+  #tab-jsa, #tab-permit { page: portrait-page; }
 }
