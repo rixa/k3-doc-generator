@@ -625,17 +625,17 @@ function exportExcel(which) {
     html += "<tr><td><b>" + esc(ml[0]) + "</b></td><td colspan='" + (d.headers.length - 1) + "'>" + esc(ml[1]) + "</td></tr>";
   });
   html += "</table><br><table border='1'><colgroup>";
-  d.colWidths.forEach(function (w) { html += '<col width="' + (w * 9) + '">'; });
+  d.colWidths.forEach(function (w) { html += '<col width="' + Math.round(w * 14) + '">'; });
   html += "</colgroup><tr>";
   d.headers.forEach(function (h) {
-    html += '<th bgcolor="#1a5276" style="color:#ffffff">' + esc(h) + "</th>";
+    html += '<th bgcolor="#1a5276" style="color:#ffffff;white-space:normal;vertical-align:middle">' + esc(h) + "</th>";
   });
   html += "</tr>";
   d.rows.forEach(function (r, ri) {
     html += "<tr>";
     r.forEach(function (c, ci) {
       var st = d.cellStyles && d.cellStyles[ri] && d.cellStyles[ri][ci];
-      html += "<td" + (st ? ' style="' + st + '"' : "") + ">" + esc(c) + "</td>";
+      html += "<td style=\"white-space:normal;vertical-align:top" + (st ? ";" + st : "") + "\">" + esc(c) + "</td>";
     });
     html += "</tr>";
   });
